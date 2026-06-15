@@ -25,7 +25,7 @@ class ThemeTest {
     void theme_name_empty(String name) {
         //given & when & then
         assertThatThrownBy(() -> new Theme(name, "무섭습니다. 주의하세요", "www.roomescape.com/horror"))
-                .isInstanceOf(NullPointerException.class)
+                .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("이름이 비었");
     }
 }                                                                                                                                                                                                                                                                                           

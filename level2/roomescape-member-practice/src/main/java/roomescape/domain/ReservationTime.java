@@ -4,7 +4,7 @@ import java.time.LocalTime;
 
 public record ReservationTime(
         Long id,
-        LocalTime localTime
+        LocalTime startAt
 ) {
     public ReservationTime(LocalTime localTime) {
         this(null, localTime);
