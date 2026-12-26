@@ -1,0 +1,93 @@
+package janggi;
+
+import static janggi.Application.retry;
+
+import janggi.domain.Position;
+import janggi.domain.Team;
+import janggi.domain.board.Board;
+import janggi.domain.turn.GameOverTurn;
+import janggi.domain.turn.Turn;
+import janggi.view.InputView;
+import janggi.view.OutputView;
+import java.util.List;
+
+public class JanggiGame {
+
+    private final InputView inputView = new InputView();
+    private final OutputView outputView = new OutputView();
+    private final Board board;
+
+    public JanggiGame(Board board) {
+        this.board = board;
+    }
+
+    public void printInitialBoard() {
+        outputView.printBoard(board.getBoard());
+        outputView.printInitialNotice();
+    }
+
+    public void printWinner(Turn turn) {
+        outputView.printWinner(turn.getTeam());
+    }
+
+
+    public Turn playTurn(Turn currentTurn) {
+        outputView.printTurnMessage(currentTurn.getTeam());
+
+        Position sourcePosition = choosePieceToMove(currentTurn);
+
+        if (sourcePosition == null) {
+            return decideWinnerByScore();
+        }
+
+        List<Position> availablePositions = board.findAvailablePositions(sourcePosition);
+        outputView.printAvailablePositions(board.getBoard(), availablePositions);
+
+        Position targetPosition = chooseTargetPosition(sourcePosition);
+        Turn nextTurn = currentTurn.move(sourcePosition, targetPosition, board);
+        outputView.printBoard(board.getBoard());
+
+        return nextTurn;
+    }
+
+    private Turn decideWinnerByScore() {
+        double choScore = board.calculateScore(Team.CHO) + Team.CHO.getHandicap();
+        double hanScore = board.calculateScore(Team.HAN) + Team.HAN.getHandicap();
+
+        if (choScore > hanScore) {
+            return new GameOverTurn(Team.CHO);
+        }
+        return new GameOverTurn(Team.HAN);
+    }
+
+    private Position chooseTargetPosition(Position movePiecePosition) {
+        return retry(() -> {
+            outputView.printMoveChoiceInfo();
+            String input = inputView.readString();
+            Position position = inputView.parsePosition(input);
+
+            board.validateDestination(movePiecePosition, position);
+            return position;
+        });
+    }
+
+    private Position choosePieceToMove(Turn turn) {
+        return retry(() -> {
+            outputView.printMoveInfo();
+            Position position = inputView.readMovePosition();
+
+            if (position == null) {
+                return null;
+            }
+
+            turn.validateIsNull(board.getPiece(position));
+            turn.validateTurn(board.getPiece(position));
+            board.findAvailablePositions(position);
+            return position;
+        });
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+}
