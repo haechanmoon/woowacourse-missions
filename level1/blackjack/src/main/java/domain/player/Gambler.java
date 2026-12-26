@@ -1,0 +1,53 @@
+package domain.player;
+
+import domain.BettingMoney;
+import domain.card.Card;
+import exception.BlackjackException;
+import exception.ExceptionMessage;
+import java.util.List;
+
+public class Gambler extends Player {
+
+    private static final int GAMBLER_NAME_MAX_LENGTH = 10;
+    private static final int GAMBLER_NAME_MIN_LENGTH = 2;
+    private static final String MATCH_NUMBER_PATTERN = ".*\\d.*";
+
+    private final String name;
+    private final BettingMoney bettingMoney;
+
+    public Gambler(String name, BettingMoney bettingMoney) {
+        super();
+        this.bettingMoney = bettingMoney;
+        validateName(name);
+        this.name = name;
+    }
+
+    private void validateName(String name) {
+        validateContainsNumber(name);
+        validateLength(name);
+    }
+
+    private void validateContainsNumber(String name) {
+        if (name.matches(MATCH_NUMBER_PATTERN)) {
+            throw new BlackjackException(ExceptionMessage.INPUT_ERROR);
+        }
+    }
+
+    private void validateLength(String name) {
+        if (name.length() > GAMBLER_NAME_MAX_LENGTH || name.length() < GAMBLER_NAME_MIN_LENGTH) {
+            throw new BlackjackException(ExceptionMessage.INPUT_ERROR);
+        }
+    }
+
+    public BettingMoney getBettingMoney() {
+        return bettingMoney;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<Card> getCardInfo() {
+        return handCard.getCards();
+    }
+}
